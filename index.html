@@ -280,10 +280,10 @@
 
     <div class="karte">
       <label for="pruefung-name">Name der Prüfung</label>
-      <input class="feld" id="pruefung-name" value="Mathematik">
+      <input class="feld" id="pruefung-name" oninput="pruefungAendern()">
 
       <label for="pruefung-datum">Datum</label>
-      <input class="feld" type="date" id="pruefung-datum" value="2027-01-15">
+      <input class="feld" type="date" id="pruefung-datum" oninput="pruefungAendern()">
 
       <label>Lernthemen</label>
       <div id="themen-kasten"></div>
@@ -553,6 +553,13 @@ function rendereAlles() {
   renderePlan();
   rendereAufgaben();
   rendereThemen();
+  renderePruefungsformular();
+}
+
+// Formular-Felder mit den gespeicherten Prüfungswerten füllen
+function renderePruefungsformular() {
+  document.getElementById("pruefung-name").value = daten.pruefung.name;
+  document.getElementById("pruefung-datum").value = daten.pruefung.datum;
 }
 
 /* =====================================================
@@ -584,6 +591,14 @@ function aufgabeHinzufuegen() {
 // „Lernplan erstellen“ – zeigt nur die Bestätigung an
 function planErstellen() {
   document.getElementById("plan-hinweis").hidden = false;
+}
+
+// Tippen im Formular: Änderungen sofort in die Daten übernehmen
+function pruefungAendern() {
+  daten.pruefung.name = document.getElementById("pruefung-name").value.trim();
+  daten.pruefung.datum = document.getElementById("pruefung-datum").value;
+  speichern();
+  rendereStart();
 }
 
 /* =====================================================

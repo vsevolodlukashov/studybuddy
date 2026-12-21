@@ -229,7 +229,7 @@
 
   <header class="kopf">
     <h1>StudyBuddy</h1>
-    <p>Klick-Dummy · Beispieldaten · nichts wird gespeichert</p>
+    <p>Klick-Dummy · Beispieldaten · alles bleibt auf deinem Gerät</p>
   </header>
 
   <!-- ============ BILDSCHIRM 1: START ============ -->
@@ -298,7 +298,7 @@
 
     <p class="klein" style="color: var(--grau); font-size: 0.85rem;">
       Das ist ein Beispiel: Die Prüfung „Mathematik“ ist schon eingetragen.
-      Klicke dich ruhig durch – nichts wird gespeichert.
+      Klicke dich ruhig durch – alles bleibt auf deinem Gerät gespeichert.
     </p>
   </section>
 
@@ -343,11 +343,12 @@
 <script>
 /* =====================================================
    BEISPIELDATEN (alles erfunden, aus der SPEC.md)
-   Beim Neuladen der Seite sind sie wieder wie hier.
+   Sie gelten nur beim allerersten Start. Danach werden
+   die Daten im Browser gespeichert (localStorage).
    ===================================================== */
 
 // Die eine Beispiel-Prüfung mit ihren Lernthemen
-const pruefung = {
+const BEISPIEL_PRUEFUNG = {
   name: "Mathematik",
   datum: "2027-01-15",
   themen: ["Bruchrechnen", "Gleichungen", "Geometrie"]
@@ -355,7 +356,7 @@ const pruefung = {
 
 // Lerneinheiten im Plan – nach Tag sortiert.
 // Eine ist schon „erledigt“, damit man beide Zustände sieht.
-const lerneinheiten = [
+const BEISPIEL_LERNEINHEITEN = [
   { tag: "2026-12-15", thema: "Bruchrechnen",              minuten: 30, status: "erledigt" },
   { tag: "2026-12-18", thema: "Gleichungen",               minuten: 30, status: "offen"    },
   { tag: "2026-12-22", thema: "Geometrie",                 minuten: 30, status: "offen"    },
@@ -364,10 +365,42 @@ const lerneinheiten = [
 ];
 
 // Aufgaben (To-dos)
-const aufgaben = [
+const BEISPIEL_AUFGABEN = [
   { text: "Übungsblatt 3 rechnen",  faellig: "20. Dezember 2026", status: "offen"    },
   { text: "Karteikarten sortieren", faellig: null,                status: "erledigt" }
 ];
+
+/* =====================================================
+   SPEICHERN UND LADEN (localStorage im Browser)
+   ===================================================== */
+
+const SPEICHER_KEY = "studybuddy";
+
+// Daten aus dem Browser-Speicher holen – oder die Beispiele nehmen
+function laden() {
+  const roh = localStorage.getItem(SPEICHER_KEY);
+  if (roh) {
+    try {
+      return JSON.parse(roh);
+    } catch (e) {
+      // Speicher war kaputt – dann eben mit Beispielen neu starten
+      localStorage.removeItem(SPEICHER_KEY);
+    }
+  }
+  return {
+    pruefung: BEISPIEL_PRUEFUNG,
+    lerneinheiten: BEISPIEL_LERNEINHEITEN,
+    aufgaben: BEISPIEL_AUFGABEN
+  };
+}
+
+// Alle Daten in den Browser-Speicher schreiben
+function speichern() {
+  localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten));
+}
+
+// Beim Start einmal laden – alle Funktionen arbeiten auf diesem Objekt
+const daten = laden();
 
 /* =====================================================
    HILFSFUNKTIONEN
@@ -408,7 +441,7 @@ function zeige(name) {
 // --- Startbildschirm ---
 function rendereStart() {
   // Nächste offene Lerneinheit suchen (Liste ist sortiert)
-  const naechste = lerneinheiten.find(function (e) { return e.status === "offen"; });
+  const naechste = daten.lerneinheiten.find(function (e) { return e.status === "offen"; });
   if (naechste) {
     document.getElementById("start-heute-thema").textContent = naechste.thema;
     document.getElementById("start-heute-wann").textContent =
@@ -419,14 +452,14 @@ function rendereStart() {
   }
 
   // Prüfung zeigen
-  document.getElementById("start-pruefung-name").textContent = pruefung.name;
+  document.getElementById("start-pruefung-name").textContent = daten.pruefung.name;
   document.getElementById("start-pruefung-wann").textContent =
-    "Prüfung am " + formatiereDatum(pruefung.datum);
+    "Prüfung am " + formatiereDatum(daten.pruefung.datum);
 }
 
 // Offene Aufgaben zählen und auf dem Startbildschirm zeigen
 function rendereStartAufgaben() {
-  const offen = aufgaben.filter(function (a) { return a.status === "offen"; });
+  const offen = daten.aufgaben.filter(function (a) { return a.status === "offen"; });
   document.getElementById("start-aufgaben-zahl").textContent =
     offen.length + (offen.length === 1 ? " Aufgabe offen" : " Aufgaben offen");
   document.getElementById("start-aufgaben-naechste").textContent =
@@ -438,7 +471,7 @@ function renderePlan() {
   const kasten = document.getElementById("plan-liste");
   kasten.innerHTML = ""; // Liste leeren und neu aufbauen
 
-  lerneinheiten.forEach(function (e) {
+  daten.lerneinheiten.forEach(function (e) {
     const zeile = document.createElement("div");
     zeile.className = "einheit" + (e.status === "erledigt" ? " erledigt" : "");
 
@@ -467,7 +500,7 @@ function rendereAufgaben() {
   const kasten = document.getElementById("aufgaben-liste");
   kasten.innerHTML = "";
 
-  aufgaben.forEach(function (a, nummer) {
+  daten.aufgaben.forEach(function (a, nummer) {
     const zeile = document.createElement("label");
     zeile.className = "aufgabe" + (a.status === "erledigt" ? " erledigt" : "");
 
@@ -477,6 +510,7 @@ function rendereAufgaben() {
     // Klick auf den Haken: Status umschalten und alles neu anzeigen
     haken.onchange = function () {
       a.status = a.status === "offen" ? "erledigt" : "offen";
+      speichern();
       rendereAlles();
     };
 
@@ -505,7 +539,7 @@ function rendereThemen() {
   const kasten = document.getElementById("themen-kasten");
   kasten.innerHTML = "";
 
-  pruefung.themen.forEach(function (t) {
+  daten.pruefung.themen.forEach(function (t) {
     const kaertchen = document.createElement("span");
     kaertchen.className = "kaertchen";
     kaertchen.textContent = t;
@@ -530,7 +564,8 @@ function themaHinzufuegen() {
   const feld = document.getElementById("neues-thema");
   const text = feld.value.trim();
   if (text === "") return; // leere Eingabe ignorieren
-  pruefung.themen.push(text);
+  daten.pruefung.themen.push(text);
+  speichern();
   feld.value = "";
   rendereThemen();
 }
@@ -540,7 +575,8 @@ function aufgabeHinzufuegen() {
   const feld = document.getElementById("neue-aufgabe");
   const text = feld.value.trim();
   if (text === "") return;
-  aufgaben.push({ text: text, faellig: null, status: "offen" });
+  daten.aufgaben.push({ text: text, faellig: null, status: "offen" });
+  speichern();
   feld.value = "";
   rendereAufgaben();
 }

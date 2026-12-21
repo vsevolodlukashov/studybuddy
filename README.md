@@ -1,5 +1,7 @@
 # StudyBuddy
 
+Live ansehen: https://studybuddy-zeta-olive-69.vercel.app
+
 StudyBuddy ist eine kleine App, die dir hilft, dein Lernen zu organisieren –
 mit Prüfungsterminen, Themen und einem automatisch erstellten Lernplan.
 

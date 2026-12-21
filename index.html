@@ -268,10 +268,7 @@
     </div>
 
     <button class="knopf" onclick="planErstellen()">🔄 Lernplan erstellen</button>
-    <div class="hinweis" id="plan-hinweis" hidden>
-      Plan ist fertig! ✅ (Nur ein Beispiel – in der echten App wird er aus
-      deinen Prüfungen ausgerechnet.)
-    </div>
+    <div class="hinweis" id="plan-hinweis" hidden></div>
   </section>
 
   <!-- ============ BILDSCHIRM 3: PRÜFUNG HINZUFÜGEN ============ -->
@@ -318,6 +315,9 @@
              onkeydown="if (event.key === 'Enter') aufgabeHinzufuegen()">
       <button class="knopf" onclick="aufgabeHinzufuegen()">Hinzufügen</button>
     </div>
+
+    <label for="neue-aufgabe-faellig">Fällig am (optional)</label>
+    <input class="feld" type="date" id="neue-aufgabe-faellig">
   </section>
 
 </div>
@@ -582,15 +582,72 @@ function aufgabeHinzufuegen() {
   const feld = document.getElementById("neue-aufgabe");
   const text = feld.value.trim();
   if (text === "") return;
-  daten.aufgaben.push({ text: text, faellig: null, status: "offen" });
+  const faelligFeld = document.getElementById("neue-aufgabe-faellig");
+  const faellig = faelligFeld.value ? formatiereDatum(faelligFeld.value) : null;
+  daten.aufgaben.push({ text: text, faellig: faellig, status: "offen" });
   speichern();
   feld.value = "";
+  faelligFeld.value = "";
   rendereAufgaben();
 }
 
-// „Lernplan erstellen“ – zeigt nur die Bestätigung an
+// „Lernplan erstellen“ – rechnet aus dem Prüfungstermin und den Themen
+// rückwärts echte Lerneinheiten aus (30 Minuten pro Thema) und legt sie an
 function planErstellen() {
-  document.getElementById("plan-hinweis").hidden = false;
+  const themen = daten.pruefung.themen;
+  if (themen.length === 0) return; // ohne Themen kein Plan
+
+  // Prüfungstag als Grenze – plus einen Tag Puffer
+  const pruefungstag = new Date(daten.pruefung.datum + "T12:00:00");
+  const heute = new Date();
+  heute.setHours(12, 0, 0, 0);
+
+  // Wie viele Tage bleiben bis zur Prüfung? Mindestens so viele wie Themen.
+  let tage = Math.round((pruefungstag - heute) / (24 * 60 * 60 * 1000)) - 1;
+  if (tage < themen.length) tage = themen.length; // sonst engt es zu sehr ein
+
+  // Abstand zwischen den Lerneinheiten ausrechnen (z. B. alle 3 Tage)
+  const abstand = Math.max(1, Math.floor(tage / themen.length));
+
+  // Einheiten anlegen: ein Thema nach dem anderen, übers Prüfungsfach verteilt
+  const neueEinheiten = [];
+  let tag = new Date(heute);
+  tag.setDate(tag.getDate() + abstand); // erst mal morgen-plus, nicht heute
+  themen.forEach(function (t) {
+    neueEinheiten.push({
+      tag: biso(tag),
+      thema: t,
+      minuten: 30,
+      status: "offen"
+    });
+    tag.setDate(tag.getDate() + abstand);
+    if (tag >= pruefungstag) { // nie nach dem Prüfungstag lernen
+      tag = new Date(pruefungstag);
+      tag.setDate(tag.getDate() - 1);
+    }
+  });
+
+  // Alte offene Einheiten ersetzen, erledigte bleiben stehen
+  daten.lerneinheiten = daten.lerneinheiten
+    .filter(function (e) { return e.status === "erledigt"; })
+    .concat(neueEinheiten)
+    .sort(function (a, b) { return a.tag < b.tag ? -1 : 1; });
+
+  speichern();
+  renderePlan();
+  rendereStart();
+
+  const hinweis = document.getElementById("plan-hinweis");
+  hinweis.hidden = false;
+  hinweis.textContent = "Plan ist fertig! ✅ " + neueEinheiten.length +
+    " Lerneinheiten bis zur Prüfung „" + daten.pruefung.name + "“ angelegt.";
+}
+
+// Datum als "2027-01-15" schreiben (für den Plan und den Speicher)
+function biso(d) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
 }
 
 // Tippen im Formular: Änderungen sofort in die Daten übernehmen

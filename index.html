@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBuddy – Klick-Dummy</title>
+<style>
+  /* ===== Farben und Grundeinstellungen ===== */
+  :root {
+    --dunkel: #2c3e50;      /* dunkles Blaugrau für Text und Balken */
+    --hintergrund: #f7f5f0; /* heller, ruhiger Hintergrund */
+    --akzent: #2980b9;      /* Blau für Buttons und Markierungen */
+    --akzent-zart: #eaf3fa; /* ganz helles Blau für Kärtchen */
+    --gruen: #27ae60;       /* Grün für „erledigt“ */
+    --grau: #95a5a6;        /* Grau für Nebensächliches */
+    --karte: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--hintergrund);
+    color: var(--dunkel);
+    min-height: 100vh;
+  }
+
+  /* Alles steht in einer schmalen Spalte – wie auf dem Handy */
+  .app {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 6rem; /* unten Platz für die Leiste */
+  }
+
+  /* ===== Kopfzeile ===== */
+  .kopf {
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+  .kopf h1 { font-size: 1.35rem; font-weight: 700; }
+  .kopf p  { font-size: 0.8rem; color: var(--grau); }
+
+  /* ===== Bildschirme: nur einer ist sichtbar ===== */
+  .bildschirm { display: none; }
+  .bildschirm.aktiv { display: block; }
+
+  .bildschirm h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  /* ===== Karten ===== */
+  .karte {
+    background: var(--karte);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    margin-bottom: 1rem;
+  }
+  .karte h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--grau);
+    margin-bottom: 0.4rem;
+  }
+  .karte .gross { font-size: 1.1rem; font-weight: 600; }
+  .karte .klein { font-size: 0.85rem; color: var(--grau); margin-top: 0.15rem; }
+
+  /* ===== Buttons ===== */
+  .knopf {
+    background: var(--akzent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .knopf:active { opacity: 0.85; }
+
+  .knopf-zart {
+    background: var(--akzent-zart);
+    color: var(--akzent);
+    border: none;
+    border-radius: 10px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ===== Eingabefelder ===== */
+  .feld {
+    width: 100%;
+    border: 1px solid #d8d4cc;
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--dunkel);
+  }
+  .feld:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0.8rem 0 0.3rem;
+  }
+
+  /* ===== Aufgaben-Liste ===== */
+  .aufgabe {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #f0ede7;
+    cursor: pointer;
+  }
+  .aufgabe:last-child { border-bottom: none; }
+
+  .aufgabe input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--gruen);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .aufgabe .text { font-size: 0.98rem; }
+  .aufgabe .faellig { font-size: 0.78rem; color: var(--grau); }
+
+  /* Erledigte Aufgaben werden durchgestrichen und grau */
+  .aufgabe.erledigt .text {
+    text-decoration: line-through;
+    color: var(--grau);
+  }
+
+  /* ===== Lernplan-Liste ===== */
+  .einheit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #f0ede7;
+  }
+  .einheit:last-child { border-bottom: none; }
+  .einheit .thema { font-size: 0.98rem; font-weight: 600; }
+  .einheit .wann  { font-size: 0.8rem; color: var(--grau); }
+  .einheit.erledigt .thema {
+    text-decoration: line-through;
+    color: var(--grau);
+    font-weight: 400;
+  }
+
+  /* Marken zeigen den Status: offen oder erledigt */
+  .marke {
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    flex-shrink: 0;
+  }
+  .marke-offen    { background: var(--akzent-zart); color: var(--akzent); }
+  .marke-erledigt { background: #e8f7ef; color: var(--gruen); }
+
+  /* ===== Kärtchen für Lernthemen ===== */
+  .kaertchen {
+    display: inline-block;
+    background: var(--akzent-zart);
+    color: var(--akzent);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0.2rem 0.2rem 0 0;
+  }
+
+  /* ===== Hinweis-Schimpftext (Bestätigung) ===== */
+  .hinweis {
+    background: #e8f7ef;
+    color: var(--gruen);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 0.8rem;
+  }
+
+  /* ===== Untere Leiste mit den 4 Bildschirm-Knöpfen ===== */
+  .leiste {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e8e4dc;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+  }
+  .leiste-inhalt {
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+  }
+  .leiste button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 0.55rem 0 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--grau);
+    cursor: pointer;
+  }
+  .leiste button .symbol {
+    display: block;
+    font-size: 1.25rem;
+    margin-bottom: 0.1rem;
+  }
+  /* Der aktive Bildschirm ist blau */
+  .leiste button.aktiv { color: var(--akzent); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="kopf">
+    <h1>StudyBuddy</h1>
+    <p>Klick-Dummy · Beispieldaten · nichts wird gespeichert</p>
+  </header>
+
+  <!-- ============ BILDSCHIRM 1: START ============ -->
+  <section class="bildschirm aktiv" id="bildschirm-start">
+    <h2>Start</h2>
+
+    <div class="karte">
+      <h3>Heute dran</h3>
+      <div class="gross" id="start-heute-thema">…</div>
+      <div class="klein" id="start-heute-wann"></div>
+    </div>
+
+    <div class="karte">
+      <h3>Offene Aufgaben</h3>
+      <div class="gross" id="start-aufgaben-zahl">…</div>
+      <div class="klein" id="start-aufgaben-naechste"></div>
+    </div>
+
+    <div class="karte">
+      <h3>Nächste Prüfung</h3>
+      <div class="gross" id="start-pruefung-name"></div>
+      <div class="klein" id="start-pruefung-wann"></div>
+      <p style="margin-top: 0.7rem;">
+        <button class="knopf-zart" onclick="zeige('pruefung')">➕ Prüfung hinzufügen</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ BILDSCHIRM 2: LERNPLAN ============ -->
+  <section class="bildschirm" id="bildschirm-plan">
+    <h2>Lernplan</h2>
+
+    <div class="karte">
+      <h3>Deine Lerneinheiten</h3>
+      <div id="plan-liste"></div>
+    </div>
+
+    <button class="knopf" onclick="planErstellen()">🔄 Lernplan erstellen</button>
+    <div class="hinweis" id="plan-hinweis" hidden>
+      Plan ist fertig! ✅ (Nur ein Beispiel – in der echten App wird er aus
+      deinen Prüfungen ausgerechnet.)
+    </div>
+  </section>
+
+  <!-- ============ BILDSCHIRM 3: PRÜFUNG HINZUFÜGEN ============ -->
+  <section class="bildschirm" id="bildschirm-pruefung">
+    <h2>Prüfung hinzufügen</h2>
+
+    <div class="karte">
+      <label for="pruefung-name">Name der Prüfung</label>
+      <input class="feld" id="pruefung-name" value="Mathematik">
+
+      <label for="pruefung-datum">Datum</label>
+      <input class="feld" type="date" id="pruefung-datum" value="2027-01-15">
+
+      <label>Lernthemen</label>
+      <div id="themen-kasten"></div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.8rem;">
+        <input class="feld" id="neues-thema" placeholder="Neues Thema, z. B. Dreisatz"
+               style="flex: 1;"
+               onkeydown="if (event.key === 'Enter') themaHinzufuegen()">
+        <button class="knopf" onclick="themaHinzufuegen()">Hinzufügen</button>
+      </div>
+    </div>
+
+    <p class="klein" style="color: var(--grau); font-size: 0.85rem;">
+      Das ist ein Beispiel: Die Prüfung „Mathematik“ ist schon eingetragen.
+      Klicke dich ruhig durch – nichts wird gespeichert.
+    </p>
+  </section>
+
+  <!-- ============ BILDSCHIRM 4: AUFGABEN ============ -->
+  <section class="bildschirm" id="bildschirm-aufgaben">
+    <h2>Aufgaben</h2>
+
+    <div class="karte">
+      <h3>To-dos</h3>
+      <div id="aufgaben-liste"></div>
+    </div>
+
+    <label for="neue-aufgabe" style="margin-top: 0;">Neue Aufgabe</label>
+    <div style="display: flex; gap: 0.5rem;">
+      <input class="feld" id="neue-aufgabe" placeholder="z. B. Übungsblatt 4 rechnen"
+             style="flex: 1;"
+             onkeydown="if (event.key === 'Enter') aufgabeHinzufuegen()">
+      <button class="knopf" onclick="aufgabeHinzufuegen()">Hinzufügen</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ UNTERE LEISTE ============ -->
+<nav class="leiste">
+  <div class="leiste-inhalt">
+    <button class="aktiv" data-ziel="start"    onclick="zeige('start')">
+      <span class="symbol">🏠</span>Start
+    </button>
+    <button data-ziel="plan"      onclick="zeige('plan')">
+      <span class="symbol">📅</span>Lernplan
+    </button>
+    <button data-ziel="aufgaben"  onclick="zeige('aufgaben')">
+      <span class="symbol">✅</span>Aufgaben
+    </button>
+    <button data-ziel="pruefung"  onclick="zeige('pruefung')">
+      <span class="symbol">➕</span>Prüfung+
+    </button>
+  </div>
+</nav>
+
+<script>
+/* =====================================================
+   BEISPIELDATEN (alles erfunden, aus der SPEC.md)
+   Beim Neuladen der Seite sind sie wieder wie hier.
+   ===================================================== */
+
+// Die eine Beispiel-Prüfung mit ihren Lernthemen
+const pruefung = {
+  name: "Mathematik",
+  datum: "2027-01-15",
+  themen: ["Bruchrechnen", "Gleichungen", "Geometrie"]
+};
+
+// Lerneinheiten im Plan – nach Tag sortiert.
+// Eine ist schon „erledigt“, damit man beide Zustände sieht.
+const lerneinheiten = [
+  { tag: "2026-12-15", thema: "Bruchrechnen",              minuten: 30, status: "erledigt" },
+  { tag: "2026-12-18", thema: "Gleichungen",               minuten: 30, status: "offen"    },
+  { tag: "2026-12-22", thema: "Geometrie",                 minuten: 30, status: "offen"    },
+  { tag: "2026-12-29", thema: "Bruchrechnen wiederholen",  minuten: 30, status: "offen"    },
+  { tag: "2027-01-05", thema: "Alles wiederholen",         minuten: 30, status: "offen"    }
+];
+
+// Aufgaben (To-dos)
+const aufgaben = [
+  { text: "Übungsblatt 3 rechnen",  faellig: "20. Dezember 2026", status: "offen"    },
+  { text: "Karteikarten sortieren", faellig: null,                status: "erledigt" }
+];
+
+/* =====================================================
+   HILFSFUNKTIONEN
+   ===================================================== */
+
+// Aus "2026-12-18" wird z. B. "Fr, 18. Dezember 2026"
+const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni",
+                "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+function formatiereDatum(iso) {
+  const d = new Date(iso + "T12:00:00"); // mittags, damit die Zeitzone nichts verschiebt
+  return WOCHENTAGE[d.getDay()] + ", " + d.getDate() + ". " +
+         MONATE[d.getMonth()] + " " + d.getFullYear();
+}
+
+/* =====================================================
+   BILDSCHIRM-WECHSEL
+   ===================================================== */
+
+function zeige(name) {
+  // Alle Bildschirme aus, den gewünschten an
+  document.querySelectorAll(".bildschirm").forEach(function (b) {
+    b.classList.remove("aktiv");
+  });
+  document.getElementById("bildschirm-" + name).classList.add("aktiv");
+
+  // In der Leiste den richtigen Knopf blau machen
+  document.querySelectorAll(".leiste button").forEach(function (k) {
+    k.classList.toggle("aktiv", k.dataset.ziel === name);
+  });
+}
+
+/* =====================================================
+   ANZEIGEN BAUEN (aus den Beispieldaten)
+   ===================================================== */
+
+// --- Startbildschirm ---
+function rendereStart() {
+  // Nächste offene Lerneinheit suchen (Liste ist sortiert)
+  const naechste = lerneinheiten.find(function (e) { return e.status === "offen"; });
+  if (naechste) {
+    document.getElementById("start-heute-thema").textContent = naechste.thema;
+    document.getElementById("start-heute-wann").textContent =
+      formatiereDatum(naechste.tag) + " · " + naechste.minuten + " Minuten";
+  } else {
+    document.getElementById("start-heute-thema").textContent = "Nichts offen – super! 🎉";
+    document.getElementById("start-heute-wann").textContent = "";
+  }
+
+  // Prüfung zeigen
+  document.getElementById("start-pruefung-name").textContent = pruefung.name;
+  document.getElementById("start-pruefung-wann").textContent =
+    "Prüfung am " + formatiereDatum(pruefung.datum);
+}
+
+// Offene Aufgaben zählen und auf dem Startbildschirm zeigen
+function rendereStartAufgaben() {
+  const offen = aufgaben.filter(function (a) { return a.status === "offen"; });
+  document.getElementById("start-aufgaben-zahl").textContent =
+    offen.length + (offen.length === 1 ? " Aufgabe offen" : " Aufgaben offen");
+  document.getElementById("start-aufgaben-naechste").textContent =
+    offen.length > 0 ? "Als Nächstes: " + offen[0].text : "Alles abgehakt! 🎉";
+}
+
+// --- Lernplan-Bildschirm ---
+function renderePlan() {
+  const kasten = document.getElementById("plan-liste");
+  kasten.innerHTML = ""; // Liste leeren und neu aufbauen
+
+  lerneinheiten.forEach(function (e) {
+    const zeile = document.createElement("div");
+    zeile.className = "einheit" + (e.status === "erledigt" ? " erledigt" : "");
+
+    const links = document.createElement("div");
+    const thema = document.createElement("div");
+    thema.className = "thema";
+    thema.textContent = e.thema;
+    const wann = document.createElement("div");
+    wann.className = "wann";
+    wann.textContent = formatiereDatum(e.tag) + " · " + e.minuten + " Min.";
+    links.appendChild(thema);
+    links.appendChild(wann);
+
+    const marke = document.createElement("span");
+    marke.className = "marke " + (e.status === "erledigt" ? "marke-erledigt" : "marke-offen");
+    marke.textContent = e.status === "erledigt" ? "erledigt" : "offen";
+
+    zeile.appendChild(links);
+    zeile.appendChild(marke);
+    kasten.appendChild(zeile);
+  });
+}
+
+// --- Aufgaben-Bildschirm ---
+function rendereAufgaben() {
+  const kasten = document.getElementById("aufgaben-liste");
+  kasten.innerHTML = "";
+
+  aufgaben.forEach(function (a, nummer) {
+    const zeile = document.createElement("label");
+    zeile.className = "aufgabe" + (a.status === "erledigt" ? " erledigt" : "");
+
+    const haken = document.createElement("input");
+    haken.type = "checkbox";
+    haken.checked = a.status === "erledigt";
+    // Klick auf den Haken: Status umschalten und alles neu anzeigen
+    haken.onchange = function () {
+      a.status = a.status === "offen" ? "erledigt" : "offen";
+      rendereAlles();
+    };
+
+    const spalte = document.createElement("div");
+    const text = document.createElement("div");
+    text.className = "text";
+    text.textContent = a.text;
+    spalte.appendChild(text);
+    if (a.faellig) {
+      const bis = document.createElement("div");
+      bis.className = "faellig";
+      bis.textContent = "fällig am " + a.faellig;
+      spalte.appendChild(bis);
+    }
+
+    zeile.appendChild(haken);
+    zeile.appendChild(spalte);
+    kasten.appendChild(zeile);
+  });
+
+  rendereStartAufgaben(); // der Zähler auf dem Startbildschirm hängt daran
+}
+
+// --- Themen-Kärtchen auf dem Prüfungs-Bildschirm ---
+function rendereThemen() {
+  const kasten = document.getElementById("themen-kasten");
+  kasten.innerHTML = "";
+
+  pruefung.themen.forEach(function (t) {
+    const kaertchen = document.createElement("span");
+    kaertchen.className = "kaertchen";
+    kaertchen.textContent = t;
+    kasten.appendChild(kaertchen);
+  });
+}
+
+// Baut alle Bildschirme neu auf
+function rendereAlles() {
+  rendereStart();
+  renderePlan();
+  rendereAufgaben();
+  rendereThemen();
+}
+
+/* =====================================================
+   KLEINE AKTIONEN (wirken nur bis zum Neuladen)
+   ===================================================== */
+
+// Neues Lernthema als Kärtchen hinzufügen
+function themaHinzufuegen() {
+  const feld = document.getElementById("neues-thema");
+  const text = feld.value.trim();
+  if (text === "") return; // leere Eingabe ignorieren
+  pruefung.themen.push(text);
+  feld.value = "";
+  rendereThemen();
+}
+
+// Neue Aufgabe anlegen
+function aufgabeHinzufuegen() {
+  const feld = document.getElementById("neue-aufgabe");
+  const text = feld.value.trim();
+  if (text === "") return;
+  aufgaben.push({ text: text, faellig: null, status: "offen" });
+  feld.value = "";
+  rendereAufgaben();
+}
+
+// „Lernplan erstellen“ – zeigt nur die Bestätigung an
+function planErstellen() {
+  document.getElementById("plan-hinweis").hidden = false;
+}
+
+/* =====================================================
+   START: alles einmal aufbauen
+   ===================================================== */
+rendereAlles();
+</script>
+
+</body>
+</html>

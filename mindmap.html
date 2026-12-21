@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBuddy – Mind Map</title>
+<style>
+  :root {
+    --farbe-center: #2c3e50;
+    --farbe-ast1: #2980b9;   /* Wer nutzt sie */
+    --farbe-ast2: #27ae60;   /* Was kann sie */
+    --farbe-ast3: #8e44ad;   /* Welche Daten */
+    --farbe-ast4: #e67e22;   /* Welche Bildschirme */
+    --farbe-ast5: #c0392b;   /* Offene Fragen */
+    --hintergrund: #f7f5f0;
+    --text: #2c3e50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--hintergrund);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .untertitel {
+    text-align: center;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  /* ---- Mind Map Layout ---- */
+  .mindmap {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    /* 3 Spalten: links, Mitte, rechts */
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .spalte {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* ---- Mittlerer Knoten ---- */
+  .zentrum {
+    background: var(--farbe-center);
+    color: #fff;
+    border-radius: 50%;
+    width: 230px;
+    height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(44, 62, 80, 0.35);
+    font-size: 1.6rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .zentrum .unterzeile {
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 0.85;
+    margin-top: 0.5rem;
+  }
+
+  /* ---- Äste ---- */
+  .ast {
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border-top: 6px solid;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .ast h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .ast ul {
+    list-style: none;
+  }
+
+  .ast li {
+    font-size: 0.92rem;
+    padding: 0.2rem 0 0.2rem 1.1rem;
+    position: relative;
+  }
+
+  .ast li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    font-weight: bold;
+  }
+
+  /* Ast-Farben */
+  .ast-wer      { border-top-color: var(--farbe-ast1); }
+  .ast-wer h2   { color: var(--farbe-ast1); }
+  .ast-wer li::before { color: var(--farbe-ast1); }
+
+  .ast-was      { border-top-color: var(--farbe-ast2); }
+  .ast-was h2   { color: var(--farbe-ast2); }
+  .ast-was li::before { color: var(--farbe-ast2); }
+
+  .ast-daten    { border-top-color: var(--farbe-ast3); }
+  .ast-daten h2 { color: var(--farbe-ast3); }
+  .ast-daten li::before { color: var(--farbe-ast3); }
+
+  .ast-bildschirme { border-top-color: var(--farbe-ast4); }
+  .ast-bildschirme h2 { color: var(--farbe-ast4); }
+  .ast-bildschirme li::before { color: var(--farbe-ast4); }
+
+  .ast-fragen { border-top-color: var(--farbe-ast5); }
+  .ast-fragen h2 { color: var(--farbe-ast5); }
+  .ast-fragen li::before { color: var(--farbe-ast5); }
+
+  /* ---- Fußzeile ---- */
+  footer {
+    text-align: center;
+    color: #95a5a6;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 860px) {
+    .mindmap {
+      grid-template-columns: 1fr;
+    }
+    .zentrum {
+      margin: 0 auto 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <h1>StudyBuddy – Mind Map</h1>
+  <p class="untertitel">Dein persönlicher Lernassistent</p>
+
+  <div class="mindmap">
+
+    <!-- Linke Spalte -->
+    <div class="spalte">
+      <section class="ast ast-wer">
+        <h2>Wer nutzt sie</h2>
+        <ul>
+          <li>Schüler</li>
+          <li>Studenten</li>
+          <li>Auszubildende</li>
+        </ul>
+      </section>
+
+      <section class="ast ast-daten">
+        <h2>Welche Daten</h2>
+        <ul>
+          <li>Prüfungstermine („Exams")</li>
+          <li>Aufgaben &amp; To-dos</li>
+          <li>Lerneinheiten im Plan</li>
+          <li>Lernfortschritt</li>
+          <li>Nur lokal auf dem Handy</li>
+          <li>Kein Login, kein Konto</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Mitte -->
+    <div class="mitte">
+      <div class="zentrum">
+        StudyBuddy
+        <div class="unterzeile">Dein persönlicher Lernassistent</div>
+      </div>
+    </div>
+
+    <!-- Rechte Spalte -->
+    <div class="spalte">
+      <section class="ast ast-was">
+        <h2>Was kann sie</h2>
+        <ul>
+          <li>Lernplan-Erstellung (Herzstück)</li>
+          <li>Exam hinzufügen – schnell &amp; einfach</li>
+          <li>Automatischer Lernplan-Vorschlag</li>
+          <li>Jede Einheit einzeln anpassbar</li>
+          <li>Daily To-do-Liste</li>
+          <li>Erinnerungen (Benachrichtigungen)</li>
+        </ul>
+      </section>
+
+      <section class="ast ast-bildschirme">
+        <h2>Welche Bildschirme</h2>
+        <ul>
+          <li>Start: heute &amp; anstehende Exams</li>
+          <li>Lernplan-Ansicht</li>
+          <li>Exam hinzufügen</li>
+          <li>Aufgaben / To-dos</li>
+          <li>Fortschritt</li>
+        </ul>
+      </section>
+
+      <section class="ast ast-fragen">
+        <h2>Offene Fragen</h2>
+        <ul>
+          <li>Was genau stört an den Vorbildern?</li>
+          <li>Wie sieht „Exam hinzufügen" aus?</li>
+          <li>Erinnerungen: wie genau (Uhrzeit)?</li>
+          <li>Fortschritt: was anzeigen?</li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>Erstellt aus idee.md und referenzen.md · nur HTML + CSS</footer>
+
+</body>
+</html>

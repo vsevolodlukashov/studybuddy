@@ -1,0 +1,14 @@
+# Private Dateien (Schlüssel, Passwörter) – gehören nicht in Git!
+.env
+
+# System-Dateien
+.DS_Store
+Thumbs.db
+
+# Editor-Ordner
+.vscode/
+.idea/
+
+# Temporäre Dateien und Logs
+*.log
+tmp/

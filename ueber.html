@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBuddy – Über</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  /* ===== Farben und Grundeinstellungen (wie in index.html) ===== */
+  :root {
+    --dunkel: #2c3e50;      /* dunkles Blaugrau für Text und Balken */
+    --hintergrund: #f7f5f0; /* heller, ruhiger Hintergrund */
+    --akzent: #2980b9;      /* Blau für Buttons und Markierungen */
+    --akzent-zart: #eaf3fa; /* ganz helles Blau für Kärtchen */
+    --gruen: #27ae60;       /* Grün für „erledigt“ */
+    --grau: #95a5a6;        /* Grau für Nebensächliches */
+    --karte: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--hintergrund);
+    color: var(--dunkel);
+    min-height: 100vh;
+  }
+
+  /* Alles steht in einer schmalen Spalte – wie auf dem Handy */
+  .app {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 3rem;
+  }
+
+  /* ===== Kopfzeile ===== */
+  .kopf {
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+  .kopf h1 { font-size: 1.35rem; font-weight: 700; }
+  .kopf p  { font-size: 0.8rem; color: var(--grau); }
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  /* ===== Karten ===== */
+  .karte {
+    background: var(--karte);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    margin-bottom: 1rem;
+  }
+  .karte h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--grau);
+    margin-bottom: 0.4rem;
+  }
+  .karte p { font-size: 0.95rem; line-height: 1.5; }
+  .karte p + p { margin-top: 0.5rem; }
+
+  a.zurueck {
+    color: var(--akzent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.zurueck:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="kopf">
+    <h1>StudyBuddy</h1>
+    <p>Über diese App</p>
+  </header>
+
+  <h2>Über StudyBuddy</h2>
+
+  <div class="karte">
+    <h3>Was macht StudyBuddy?</h3>
+    <p>StudyBuddy hilft dir, dein Lernen zu organisieren: Du trägst
+    Prüfungstermine und Lernthemen ein und lässt dir daraus automatisch
+    einen Lernplan erstellen. Aufgaben kannst du anlegen und abhaken.</p>
+    <p>Alle Daten bleiben lokal auf deinem Gerät – kein Login, kein Konto.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Für wen ist sie?</h3>
+    <p>Für Schüler, Studenten und Azubis, die den Überblick behalten
+    wollen. Die App ist für das Handy gemacht und bewusst ruhig gehalten –
+    kein soziales Netzwerk, kein Abo.</p>
+  </div>
+
+  <div class="karte">
+    <h3>Woher kommt sie?</h3>
+    <p>StudyBuddy ist im Kurs <strong>AI Appdev</strong> entstanden.</p>
+    <p>Gebaut von GitHub-Nutzer:in
+    <strong>vsevolodlukashov</strong>.</p>
+  </div>
+
+  <p style="margin-top: 1.2rem;">
+    <a class="zurueck" href="index.html">← Zurück zur App</a>
+  </p>
+
+</div>
+
+</body>
+</html>

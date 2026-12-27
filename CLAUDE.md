@@ -21,6 +21,15 @@ Aufgabe.
 - Halte dich an Version 1 aus SPEC.md. Frag nach, bevor du etwas Größeres
   hinzufügst.
 
+## Design
+
+- Halte dich bei jeder Änderung an DESIGN.md.
+- Nutze nur Farben, Schriften und Abstände aus den Tokens in styles.css.
+  Keine festen Farbwerte im Code.
+- Neue Komponenten trägst du zuerst in DESIGN.md ein.
+- Öffne keinen Browser und starte keinen Server. Ich prüfe selbst in der
+  Vorschau.
+
 ## Sicherheit
 
 - Schreibe nie Passwörter, Schlüssel oder Tokens in Code-Dateien.

@@ -5,26 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyBuddy – Über</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="design.css">
 <style>
-  /* ===== Farben und Grundeinstellungen (wie in index.html) ===== */
-  :root {
-    --dunkel: #2c3e50;      /* dunkles Blaugrau für Text und Balken */
-    --hintergrund: #f7f5f0; /* heller, ruhiger Hintergrund */
-    --akzent: #2980b9;      /* Blau für Buttons und Markierungen */
-    --akzent-zart: #eaf3fa; /* ganz helles Blau für Kärtchen */
-    --gruen: #27ae60;       /* Grün für „erledigt“ */
-    --grau: #95a5a6;        /* Grau für Nebensächliches */
-    --karte: #ffffff;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--hintergrund);
-    color: var(--dunkel);
-    min-height: 100vh;
-  }
 
   /* Alles steht in einer schmalen Spalte – wie auf dem Handy */
   .app {
@@ -39,7 +21,7 @@
     margin-bottom: 1.2rem;
   }
   .kopf h1 { font-size: 1.35rem; font-weight: 700; }
-  .kopf p  { font-size: 0.8rem; color: var(--grau); }
+  .kopf p  { font-size: 0.8rem; color: var(--farbe-text-leise); }
 
   h2 {
     font-size: 1.1rem;
@@ -48,7 +30,7 @@
 
   /* ===== Karten ===== */
   .karte {
-    background: var(--karte);
+    background: var(--farbe-flaeche);
     border-radius: 14px;
     padding: 1rem 1.1rem;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
@@ -58,14 +40,14 @@
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--grau);
+    color: var(--farbe-text-leise);
     margin-bottom: 0.4rem;
   }
   .karte p { font-size: 0.95rem; line-height: 1.5; }
   .karte p + p { margin-top: 0.5rem; }
 
   a.zurueck {
-    color: var(--akzent);
+    color: var(--farbe-haupt);
     font-weight: 600;
     text-decoration: none;
   }

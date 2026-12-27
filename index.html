@@ -5,224 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyBuddy – Klick-Dummy</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<style>
-  /* ===== Farben und Grundeinstellungen ===== */
-  :root {
-    --dunkel: #2c3e50;      /* dunkles Blaugrau für Text und Balken */
-    --hintergrund: #f7f5f0; /* heller, ruhiger Hintergrund */
-    --akzent: #2980b9;      /* Blau für Buttons und Markierungen */
-    --akzent-zart: #eaf3fa; /* ganz helles Blau für Kärtchen */
-    --gruen: #27ae60;       /* Grün für „erledigt“ */
-    --grau: #95a5a6;        /* Grau für Nebensächliches */
-    --karte: #ffffff;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--hintergrund);
-    color: var(--dunkel);
-    min-height: 100vh;
-  }
-
-  /* Alles steht in einer schmalen Spalte – wie auf dem Handy */
-  .app {
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 1.2rem 1rem 6rem; /* unten Platz für die Leiste */
-  }
-
-  /* ===== Kopfzeile ===== */
-  .kopf {
-    text-align: center;
-    margin-bottom: 1.2rem;
-  }
-  .kopf h1 { font-size: 1.35rem; font-weight: 700; }
-  .kopf p  { font-size: 0.8rem; color: var(--grau); }
-
-  /* ===== Bildschirme: nur einer ist sichtbar ===== */
-  .bildschirm { display: none; }
-  .bildschirm.aktiv { display: block; }
-
-  .bildschirm h2 {
-    font-size: 1.1rem;
-    margin-bottom: 0.8rem;
-  }
-
-  /* ===== Karten ===== */
-  .karte {
-    background: var(--karte);
-    border-radius: 14px;
-    padding: 1rem 1.1rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    margin-bottom: 1rem;
-  }
-  .karte h3 {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--grau);
-    margin-bottom: 0.4rem;
-  }
-  .karte .gross { font-size: 1.1rem; font-weight: 600; }
-  .karte .klein { font-size: 0.85rem; color: var(--grau); margin-top: 0.15rem; }
-
-  /* ===== Buttons ===== */
-  .knopf {
-    background: var(--akzent);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 0.65rem 1.1rem;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .knopf:active { opacity: 0.85; }
-
-  .knopf-zart {
-    background: var(--akzent-zart);
-    color: var(--akzent);
-    border: none;
-    border-radius: 10px;
-    padding: 0.45rem 0.9rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* ===== Eingabefelder ===== */
-  .feld {
-    width: 100%;
-    border: 1px solid #d8d4cc;
-    border-radius: 10px;
-    padding: 0.6rem 0.8rem;
-    font-size: 1rem;
-    background: #fff;
-    color: var(--dunkel);
-  }
-  .feld:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
-
-  label {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin: 0.8rem 0 0.3rem;
-  }
-
-  /* ===== Aufgaben-Liste ===== */
-  .aufgabe {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid #f0ede7;
-    cursor: pointer;
-  }
-  .aufgabe:last-child { border-bottom: none; }
-
-  .aufgabe input[type="checkbox"] {
-    width: 1.25rem;
-    height: 1.25rem;
-    accent-color: var(--gruen);
-    flex-shrink: 0;
-    cursor: pointer;
-  }
-  .aufgabe .text { font-size: 0.98rem; }
-  .aufgabe .faellig { font-size: 0.78rem; color: var(--grau); }
-
-  /* Erledigte Aufgaben werden durchgestrichen und grau */
-  .aufgabe.erledigt .text {
-    text-decoration: line-through;
-    color: var(--grau);
-  }
-
-  /* ===== Lernplan-Liste ===== */
-  .einheit {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem;
-    padding: 0.55rem 0;
-    border-bottom: 1px solid #f0ede7;
-  }
-  .einheit:last-child { border-bottom: none; }
-  .einheit .thema { font-size: 0.98rem; font-weight: 600; }
-  .einheit .wann  { font-size: 0.8rem; color: var(--grau); }
-  .einheit.erledigt .thema {
-    text-decoration: line-through;
-    color: var(--grau);
-    font-weight: 400;
-  }
-
-  /* Marken zeigen den Status: offen oder erledigt */
-  .marke {
-    font-size: 0.75rem;
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 0.2rem 0.6rem;
-    flex-shrink: 0;
-  }
-  .marke-offen    { background: var(--akzent-zart); color: var(--akzent); }
-  .marke-erledigt { background: #e8f7ef; color: var(--gruen); }
-
-  /* ===== Kärtchen für Lernthemen ===== */
-  .kaertchen {
-    display: inline-block;
-    background: var(--akzent-zart);
-    color: var(--akzent);
-    border-radius: 999px;
-    padding: 0.3rem 0.85rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin: 0.2rem 0.2rem 0 0;
-  }
-
-  /* ===== Hinweis-Schimpftext (Bestätigung) ===== */
-  .hinweis {
-    background: #e8f7ef;
-    color: var(--gruen);
-    border-radius: 10px;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-top: 0.8rem;
-  }
-
-  /* ===== Untere Leiste mit den 4 Bildschirm-Knöpfen ===== */
-  .leiste {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #fff;
-    border-top: 1px solid #e8e4dc;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
-  }
-  .leiste-inhalt {
-    max-width: 420px;
-    margin: 0 auto;
-    display: flex;
-  }
-  .leiste button {
-    flex: 1;
-    background: none;
-    border: none;
-    padding: 0.55rem 0 0.7rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--grau);
-    cursor: pointer;
-  }
-  .leiste button .symbol {
-    display: block;
-    font-size: 1.25rem;
-    margin-bottom: 0.1rem;
-  }
-  /* Der aktive Bildschirm ist blau */
-  .leiste button.aktiv { color: var(--akzent); }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -253,13 +36,13 @@
       <h3>Nächste Prüfung</h3>
       <div class="gross" id="start-pruefung-name"></div>
       <div class="klein" id="start-pruefung-wann"></div>
-      <p style="margin-top: 0.7rem;">
+      <p class="abstand-oben">
         <button class="knopf-zart" onclick="zeige('pruefung')">➕ Prüfung hinzufügen</button>
       </p>
     </div>
 
-    <p style="text-align: center; margin-top: 1.5rem;">
-      <a href="ueber.html" style="color: var(--akzent); font-weight: 600; text-decoration: none;">Über StudyBuddy</a>
+    <p class="ueber-link">
+      <a class="link-haupt" href="ueber.html">Über StudyBuddy</a>
     </p>
   </section>
 
@@ -290,15 +73,14 @@
       <label>Lernthemen</label>
       <div id="themen-kasten"></div>
 
-      <div style="display: flex; gap: 0.5rem; margin-top: 0.8rem;">
+      <div class="zeile abstand-oben">
         <input class="feld" id="neues-thema" placeholder="Neues Thema, z. B. Dreisatz"
-               style="flex: 1;"
                onkeydown="if (event.key === 'Enter') themaHinzufuegen()">
         <button class="knopf" onclick="themaHinzufuegen()">Hinzufügen</button>
       </div>
     </div>
 
-    <p class="klein" style="color: var(--grau); font-size: 0.85rem;">
+    <p class="erklaerung">
       Das ist ein Beispiel: Die Prüfung „Mathematik“ ist schon eingetragen.
       Klicke dich ruhig durch – alles bleibt auf deinem Gerät gespeichert.
     </p>
@@ -313,10 +95,9 @@
       <div id="aufgaben-liste"></div>
     </div>
 
-    <label for="neue-aufgabe" style="margin-top: 0;">Neue Aufgabe</label>
-    <div style="display: flex; gap: 0.5rem;">
+    <label for="neue-aufgabe">Neue Aufgabe</label>
+    <div class="zeile">
       <input class="feld" id="neue-aufgabe" placeholder="z. B. Übungsblatt 4 rechnen"
-             style="flex: 1;"
              onkeydown="if (event.key === 'Enter') aufgabeHinzufuegen()">
       <button class="knopf" onclick="aufgabeHinzufuegen()">Hinzufügen</button>
     </div>

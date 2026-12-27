@@ -1,0 +1,56 @@
+/* =====================================================
+   design.css – Farben und Grundeinstellungen für ALLE Seiten
+   Diese Datei gilt für index.html und ueber.html.
+   ===================================================== */
+
+:root {
+  --farbe-haupt: #ffdd2d;
+  --farbe-auf-haupt: #1b1f24;
+  --farbe-haupt-text: #806f17;
+  --farbe-hintergrund: #f6f7f9;
+  --farbe-flaeche: #ffffff;
+  --farbe-text: #1b1f24;
+  --farbe-text-leise: #59626e;
+  --farbe-rand: #dde1e6;
+  --farbe-erfolg: #1e7b4a;
+  --farbe-fehler: #b42318;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-normal: 16px;
+  --text-gross: 20px;
+  --text-titel: 28px;
+  --abstand: 16px;
+  --ecke: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --farbe-hintergrund: #14171c;
+    --farbe-flaeche: #1e232a;
+    --farbe-text: #e8ebf0;
+    --farbe-text-leise: #a1aab6;
+    --farbe-rand: #343b46;
+    --farbe-haupt-text: #ffdd2d;
+    --farbe-erfolg: #4ade80;
+    --farbe-fehler: #f87171;
+  }
+}
+
+/* ===== Zwei helle Zusatzfarben, aus den Farben oben gemischt =====
+   „zart“ heißt: eine ganz helle Version, für Hintergründe von
+   Kärtchen und Marken. color-mix mischt die Farbe mit der Fläche –
+   dadurch passt sich die Mischung im Dunkel-Modus von selbst an. */
+:root {
+  --farbe-haupt-zart: color-mix(in srgb, var(--farbe-haupt) 12%, var(--farbe-flaeche));
+  --farbe-erfolg-zart: color-mix(in srgb, var(--farbe-erfolg) 15%, var(--farbe-flaeche));
+}
+
+/* ===== Grundgerüst (gilt für alle Seiten) ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--schrift);
+  font-size: var(--text-normal);
+  background: var(--farbe-hintergrund);
+  color: var(--farbe-text);
+  min-height: 100vh;
+}

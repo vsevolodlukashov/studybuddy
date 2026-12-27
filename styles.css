@@ -1,0 +1,353 @@
+/* =====================================================
+   styles.css – Design-System für StudyBuddy
+   Gehört zu DESIGN.md: alle Tokens und alle Komponenten.
+   Eingebunden mit: <link rel="stylesheet" href="styles.css">
+   ===================================================== */
+
+/* ===== Tokens – Hell-Modus ===== */
+:root {
+  --farbe-haupt: #c2410c;       /* Gelb: Fläche der Haupt-Knöpfe */
+  --farbe-auf-haupt: #1b1f24;   /* Schrift AUF gelben Flächen */
+  --farbe-haupt-text: #806f17;  /* Hauptfarbe als Text/Rahmen (lesbar) */
+  --farbe-hintergrund: #f6f7f9; /* Hintergrund der ganzen Seite */
+  --farbe-flaeche: #ffffff;     /* Flächen: Karten, Felder, Leiste */
+  --farbe-text: #1b1f24;        /* normaler Text */
+  --farbe-text-leise: #59626e;  /* leiser Text: Datum, Erklärungen */
+  --farbe-rand: #dde1e6;        /* dünne Rahmen und Trennlinien */
+  --farbe-erfolg: #1e7b4a;      /* Grün für „erledigt“ und Erfolg */
+  --farbe-fehler: #b42318;      /* Rot für Fehler */
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-normal: 16px;          /* normale Textgröße und Minimum */
+  --text-gross: 20px;           /* wichtige Werte */
+  --text-titel: 28px;           /* App-Name und Bildschirm-Titel */
+  --abstand: 16px;              /* Standard-Abstand */
+  --ecke: 12px;                 /* Ecken-Rundung – überall gleich */
+
+  /* Abgeleitet: zarte Gelb-Tönung für den Neben-Knopf beim Hovern.
+     Wird aus Tokens gemischt und passt sich im Dunkel-Modus an. */
+  --farbe-haupt-zart: color-mix(in srgb, var(--farbe-haupt) 12%, var(--farbe-flaeche));
+}
+
+/* ===== Tokens – Dunkel-Modus (schaltet automatisch um) ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --farbe-hintergrund: #14171c;
+    --farbe-flaeche: #1e232a;
+    --farbe-text: #e8ebf0;
+    --farbe-text-leise: #a1aab6;
+    --farbe-rand: #343b46;
+    --farbe-haupt-text: #ffdd2d;
+    --farbe-erfolg: #4ade80;
+    --farbe-fehler: #f87171;
+  }
+}
+
+/* ===== Grundgerüst ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--schrift); /* Schrift kommt nur vom Gerät */
+  font-size: var(--text-normal);
+  background: var(--farbe-hintergrund);
+  color: var(--farbe-text);
+  min-height: 100vh;
+}
+
+/* Handy zuerst: alles steht in einer Spalte über die ganze Breite.
+   Links und rechts liegt immer ein Abstand (--abstand = 16px) zwischen
+   Inhalt und Bildschirmrand. Auf großen Bildschirmen wird die Spalte
+   bei 720px gestoppt und steht mit margin: auto in der Mitte. */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  /* unten Platz für die feste Leiste (5 Abstände) */
+  padding: var(--abstand) var(--abstand) calc(var(--abstand) * 5);
+}
+
+/* ===== Kopfzeile ===== */
+.kopf {
+  text-align: center;
+  margin-bottom: var(--abstand);
+}
+.kopf h1 { font-size: var(--text-titel); font-weight: 700; }
+.kopf p  { font-size: var(--text-normal); color: var(--farbe-text-leise); }
+
+/* ===== Bildschirme: nur einer ist sichtbar ===== */
+.bildschirm { display: none; }
+.bildschirm.aktiv { display: block; }
+
+.bildschirm h2 {
+  font-size: var(--text-titel);
+  margin-bottom: calc(var(--abstand) / 2);
+}
+
+/* ===== Karte: der Baustein für alle Inhalte ===== */
+.karte {
+  background: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--ecke);
+  padding: var(--abstand);
+  margin-bottom: var(--abstand);
+}
+.karte h3 {
+  font-size: var(--text-normal);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--farbe-text-leise);
+  margin-bottom: calc(var(--abstand) / 4);
+}
+.karte .gross { font-size: var(--text-gross); font-weight: 600; }
+.karte .klein {
+  font-size: var(--text-normal);
+  color: var(--farbe-text-leise);
+  margin-top: calc(var(--abstand) / 8);
+}
+
+/* ===== Haupt-Knopf: die wichtigste Aktion, 1 pro Bildschirm ===== */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px; /* daumen-tauglich */
+  background: var(--farbe-haupt);
+  color: var(--farbe-auf-haupt);
+  border: none;
+  border-radius: var(--ecke);
+  padding: calc(var(--abstand) / 2) var(--abstand);
+  font-family: inherit;
+  font-size: var(--text-normal);
+  font-weight: 600;
+  cursor: pointer;
+}
+.knopf:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--farbe-haupt) 88%, var(--farbe-text));
+}
+.knopf:active { opacity: 0.85; }
+.knopf:focus-visible {
+  outline: 2px solid var(--farbe-haupt-text);
+  outline-offset: 2px;
+}
+.knopf:disabled {
+  background: var(--farbe-rand);
+  color: var(--farbe-text-leise);
+  cursor: not-allowed;
+}
+
+/* ===== Neben-Knopf: alles Zweitrangige ===== */
+.knopf-zart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: var(--farbe-flaeche);
+  color: var(--farbe-haupt-text);
+  border: 1px solid var(--farbe-haupt-text);
+  border-radius: var(--ecke);
+  padding: calc(var(--abstand) / 2) var(--abstand);
+  font-family: inherit;
+  font-size: var(--text-normal);
+  font-weight: 600;
+  cursor: pointer;
+}
+.knopf-zart:hover:not(:disabled) { background: var(--farbe-haupt-zart); }
+.knopf-zart:active { opacity: 0.85; }
+.knopf-zart:focus-visible {
+  outline: 2px solid var(--farbe-haupt-text);
+  outline-offset: 2px;
+}
+.knopf-zart:disabled {
+  border-color: var(--farbe-rand);
+  color: var(--farbe-text-leise);
+  cursor: not-allowed;
+}
+
+/* ===== Eingabefeld mit Beschriftung ===== */
+.feld {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--ecke);
+  padding: calc(var(--abstand) / 2) var(--abstand);
+  font-family: inherit;
+  font-size: var(--text-normal);
+  background: var(--farbe-flaeche);
+  color: var(--farbe-text);
+}
+.feld:focus {
+  outline: 2px solid var(--farbe-haupt-text);
+  outline-offset: 1px;
+}
+
+label {
+  display: block;
+  font-size: var(--text-normal);
+  font-weight: 600;
+  margin: calc(var(--abstand) / 2) 0 calc(var(--abstand) / 4);
+}
+
+/* ===== Aufgaben-Liste ===== */
+.aufgabe {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--abstand) / 2);
+  padding: calc(var(--abstand) / 2) 0;
+  border-bottom: 1px solid var(--farbe-rand);
+  cursor: pointer;
+}
+.aufgabe:last-child { border-bottom: none; }
+
+.aufgabe input[type="checkbox"] {
+  width: calc(var(--abstand) * 1.25);
+  height: calc(var(--abstand) * 1.25);
+  accent-color: var(--farbe-erfolg);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.aufgabe .text { font-size: var(--text-normal); }
+.aufgabe .faellig {
+  font-size: var(--text-normal);
+  color: var(--farbe-text-leise);
+}
+
+/* Erledigte Aufgaben werden durchgestrichen und leise */
+.aufgabe.erledigt .text {
+  text-decoration: line-through;
+  color: var(--farbe-text-leise);
+}
+
+/* ===== Lernplan-Liste ===== */
+.einheit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--abstand) / 2);
+  padding: calc(var(--abstand) / 2) 0;
+  border-bottom: 1px solid var(--farbe-rand);
+}
+.einheit:last-child { border-bottom: none; }
+.einheit .thema { font-size: var(--text-normal); font-weight: 600; }
+.einheit .wann  { font-size: var(--text-normal); color: var(--farbe-text-leise); }
+.einheit.erledigt .thema {
+  text-decoration: line-through;
+  color: var(--farbe-text-leise);
+  font-weight: 400;
+}
+
+/* ===== Marken: Status als Rand + Text, keine volle Farbfläche =====
+   (border ohne Farbe nimmt automatisch die Textfarbe an) */
+.marke {
+  font-size: var(--text-normal);
+  font-weight: 700;
+  border: 1px solid;
+  border-radius: 999px; /* Pillen-Form */
+  padding: calc(var(--abstand) / 8) calc(var(--abstand) / 2);
+  flex-shrink: 0;
+}
+.marke-offen    { color: var(--farbe-haupt-text); }
+.marke-erledigt { color: var(--farbe-erfolg); }
+
+/* ===== Kärtchen für Lernthemen (gleiche Idee wie die Marken) ===== */
+.kaertchen {
+  display: inline-block;
+  color: var(--farbe-haupt-text);
+  border: 1px solid;
+  border-radius: 999px;
+  padding: calc(var(--abstand) / 4) calc(var(--abstand) / 2);
+  font-size: var(--text-normal);
+  font-weight: 600;
+  margin: calc(var(--abstand) / 4) calc(var(--abstand) / 4) 0 0;
+}
+
+/* ===== Hinweise: farbiger Rand + Text, keine volle Farbfläche ===== */
+.hinweis {
+  background: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-erfolg);
+  color: var(--farbe-erfolg);
+  border-radius: var(--ecke);
+  padding: calc(var(--abstand) / 2) var(--abstand);
+  font-size: var(--text-normal);
+  font-weight: 600;
+  margin-top: calc(var(--abstand) / 2);
+}
+.hinweis-fehler {
+  border-color: var(--farbe-fehler);
+  color: var(--farbe-fehler);
+}
+
+/* ===== Untere Leiste mit den 4 Bildschirm-Knöpfen ===== */
+.leiste {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--farbe-flaeche);
+  border-top: 1px solid var(--farbe-rand);
+}
+.leiste-inhalt {
+  max-width: 720px; /* wie .app – die Knöpfe stehen unterm Inhalt */
+  margin: 0 auto;
+  display: flex;
+}
+.leiste button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: calc(var(--abstand) / 2) 0;
+  font-family: inherit;
+  font-size: var(--text-normal);
+  font-weight: 600;
+  color: var(--farbe-text-leise);
+  cursor: pointer;
+}
+.leiste button .symbol {
+  display: block;
+  font-size: var(--text-gross);
+  margin-bottom: calc(var(--abstand) / 8);
+}
+/* Der aktive Bildschirm: Text in der Hauptfarbe (lesbar) */
+.leiste button.aktiv { color: var(--farbe-haupt-text); }
+.leiste button:focus-visible {
+  outline: 2px solid var(--farbe-haupt-text);
+  outline-offset: -2px;
+}
+
+/* ===== Kleine Helfer =====
+   Damit im HTML keine style="..."-Anweisungen mehr stehen. */
+
+/* Feld und Knopf: auf dem Handy untereinander (Handy zuerst – die
+   Basis gilt für die kleinsten Bildschirme). So drängen sie sich bei
+   360px nicht und nichts ragt seitlich heraus. Erst ab 480px, wenn
+   die Spalte breit genug ist, stehen sie nebeneinander. */
+.zeile {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--abstand) / 2);
+}
+/* Das Eingabefeld bekommt in der Reihe den restlichen Platz */
+.zeile .feld { flex: 1; }
+@media (min-width: 480px) {
+  .zeile { flex-direction: row; }
+}
+
+/* Abstand nach oben, z. B. für einen Knopf unter einem Text */
+.abstand-oben { margin-top: calc(var(--abstand) / 2); }
+
+/* Der Link „Über StudyBuddy“ unter dem Startbildschirm */
+.ueber-link {
+  text-align: center;
+  margin-top: calc(var(--abstand) * 1.5);
+}
+
+/* Links in der Hauptfarbe – immer --farbe-haupt-text, nie das helle
+   --farbe-haupt (Regel 5: das reine Gelb wäre als Schrift unlesbar) */
+.link-haupt {
+  color: var(--farbe-haupt-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Erklärtext unter einer Karte */
+.erklaerung {
+  color: var(--farbe-text-leise);
+  font-size: var(--text-normal);
+}
